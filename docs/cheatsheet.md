@@ -18,7 +18,7 @@ A bad spec or style throws `Error{kind: "texttransform"}`.
 |---|---|---|
 | `ERROR_KIND` | `"texttransform"` | the kind of every error |
 | `ELLIPSIS` | `"..."` | what `truncate=` puts at the end of a cut text |
-| `MODIFIERS` | `["case", "slice", "truncate", "trim", "squash", "fold", "reverse"]` | the modifiers a spec may use |
+| `MODIFIERS` | `["case", "slice", "truncate", "trim", "squash", "fold", "reverse", "rot13"]` | the modifiers a spec may use |
 | `CASES` | `["upper", "lower", "title", "sentence", "snake", "kebab", "camel", "pascal", "constant", "dot", "path", "swap", "leet"]` | the values `case=` takes |
 
 ## Functions

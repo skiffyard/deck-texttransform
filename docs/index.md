@@ -43,6 +43,7 @@ with `t` before `sprintf` is the composable form.
 | `squash` | every whitespace run one space, trimmed |
 | `fold` | Latin diacritics and ligatures folded (`é` to `e`, `æ` to `ae`) |
 | `reverse` | the characters in reverse order |
+| `rot13` | ASCII letters moved 13 places, case kept; applied twice it gives the text back. A letter with a mark (`é`, `ü`) is kept |
 
 ## Case styles
 

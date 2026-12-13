@@ -114,7 +114,20 @@ func testOtherModifiers() {
     testing.assertEqual(t("  a  b \t\n c  ", "squash"), "a b c");
     testing.assertEqual(t("Crème Brûlée", "fold"), "Creme Brulee");
     testing.assertEqual(t("Grüße", "reverse"), "eßürG");
-    testing.assertEqual(len(MODIFIERS), 7);
+    testing.assertEqual(len(MODIFIERS), 8);
+}
+
+func testRot13() {
+    testing.assertEqual(t("Hello, World! 42", "rot13"), "Uryyb, Jbeyq! 42");
+    testing.assertEqual(t("AZaz NMnm", "rot13"), "NMnm AZaz");
+    testing.assertEqual(
+        t("Why? Gb trg gb gur bgure fvqr!", "rot13|rot13"),
+        "Why? Gb trg gb gur bgure fvqr!");
+    # only ASCII letters move; a letter with a mark, precomposed or not, stays
+    testing.assertEqual(t("Grüße", "rot13"), "Teüßr");
+    testing.assertEqual(t("cafe\u0301", "rot13"), "pnse\u0301");
+    testing.assertEqual(t("", "rot13"), "");
+    testing.assertContains(errorOf("x", "rot13=1"), "rot13 takes no value");
 }
 
 # Combining marks stay with their letter: "e" + U+0301 is one character.

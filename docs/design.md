@@ -7,8 +7,8 @@
 
 The deck transforms text by a spec written in the style of `printf`'s
 modifiers: `t(text, spec)` applies a `|`-separated list of modifiers
-(`case=`, `slice=`, `truncate=`, `trim`, `squash`, `fold`, `reverse`) left to
-right. `toCase` converts to one of the `CASES`, and `words` shows how the
+(`case=`, `slice=`, `truncate=`, `trim`, `squash`, `fold`, `reverse`, `rot13`)
+left to right. `toCase` converts to one of the `CASES`, and `words` shows how the
 case conversions split a text.
 
 It deliberately leaves out the rest of the original "super-sprintf" idea:
@@ -61,10 +61,14 @@ It deliberately leaves out the rest of the original "super-sprintf" idea:
   `swap` and `leet` keep the text's characters and spacing. `snake`, `kebab`,
   `constant`, `dot`, `path`, `camel` and `pascal` rebuild the text from its
   words, so an acronym becomes `Http` in camel and pascal case.
+- **`rot13` is a modifier, not a case style.** It is a cipher and its own
+  inverse, not a way of writing words, so it sits beside `reverse`. Only
+  the 52 ASCII letters move; a character with a combining mark is kept
+  whole, so a decomposed `é` gives the same result as the precomposed one.
 - **Characters, not bytes or code points.** A character is a code point
   that is not a combining mark plus the marks after it (`\P{M}\p{M}*`), so
   a decomposed `é` is one character everywhere: in `words`, the case
-  styles, `slice`, `truncate` and `reverse`. Full UAX #29 grapheme clusters
+  styles, `slice`, `truncate`, `reverse` and `rot13`. Full UAX #29 grapheme clusters
   (emoji sequences, flags) need tables the core does not have yet (M30.19
   in the interpreter's roadmap). `slice` and `truncate` count characters.
   `slice` is half-open with either side optional and negative bounds from

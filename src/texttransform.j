@@ -43,7 +43,8 @@ export def const MODIFIERS as list of string init [
     "trim",
     "squash",
     "fold",
-    "reverse"
+    "reverse",
+    "rot13"
 ];
 
 /** The values `case=` takes. */
@@ -330,6 +331,33 @@ func leet(text as string) {
 }
 
 /**
+ * ROT13: each ASCII letter moved 13 places in the alphabet, keeping its case,
+ * so applying it twice gives the text back. Every other character is kept,
+ * a letter with a combining mark included: a decomposed `é` stays as it is,
+ * as the precomposed one does.
+ *
+ * @param text {string} the text
+ * @return {string} the text in ROT13
+ */
+func rot13(text as string) {
+    def out as list of string init [];
+    for (def c in chars($text)) {
+        def code as int init -1;
+        if (len($c) == 1) {
+            $code = convert.toCodepoint($c);
+        }
+        if ($code >= 65 and $code <= 90) {
+            $out[] = convert.fromCodepoint(65 + ($code - 65 + 13) % 26);
+        } elseif ($code >= 97 and $code <= 122) {
+            $out[] = convert.fromCodepoint(97 + ($code - 97 + 13) % 26);
+        } else {
+            $out[] = $c;
+        }
+    }
+    return strings.join($out, "");
+}
+
+/**
  * Convert a text to one of the `CASES`.
  *
  * @param text {string} the text
@@ -508,6 +536,9 @@ func modify(text as string, name as string, value as string, has as bool) {
     if ($name == "reverse") {
         return strings.join(lists.reverse(chars($text)), "");
     }
+    if ($name == "rot13") {
+        return rot13($text);
+    }
     return $text;
 }
 
@@ -524,6 +555,7 @@ func modify(text as string, name as string, value as string, has as bool) {
  * | `squash` | every whitespace run one space, trimmed |
  * | `fold` | Latin diacritics and ligatures folded (`strings.fold`) |
  * | `reverse` | the characters in reverse order |
+ * | `rot13` | ASCII letters moved 13 places, case kept; its own inverse |
  *
  * @param text {string} the text
  * @param spec {string} the modifiers, such as `case=kebab|truncate=20`
