@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.26.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * White-box tests for the entry module: jennifer test src/texttransform_test.j
@@ -112,6 +112,8 @@ func testOtherModifiers() {
     testing.assertContains(errorOf("x", "trim="), "trim is trim, trim=left or trim=right");
     testing.assertContains(errorOf("x", "trim=Left"), "trim is trim, trim=left or trim=right");
     testing.assertEqual(t("  a  b \t\n c  ", "squash"), "a b c");
+    # white space beyond ASCII is squashed too, as trim removes it
+    testing.assertEqual(t("a\u00a0\u2003 b\u000b\u3000c\u0085", "squash"), "a b c");
     testing.assertEqual(t("Crème Brûlée", "fold"), "Creme Brulee");
     testing.assertEqual(t("Grüße", "reverse"), "eßürG");
     testing.assertEqual(len(MODIFIERS), 8);
@@ -128,6 +130,34 @@ func testRot13() {
     testing.assertEqual(t("cafe\u0301", "rot13"), "pnse\u0301");
     testing.assertEqual(t("", "rot13"), "");
     testing.assertContains(errorOf("x", "rot13=1"), "rot13 takes no value");
+}
+
+# An apostrophe after a letter or a digit, and a digit, do not start a word.
+func testTitleAndSentenceInsideAWord() {
+    def titles as map of string to string init {
+        "don't STOP": "Don't Stop",
+        "don\u2019t stop": "Don\u2019t Stop",
+        "2nd item, 1990's hits": "2nd Item, 1990's Hits",
+        "O'BRIEN l'homme": "O'brien L'homme",
+        "'hello' \u2018world\u2019": "'Hello' \u2018World\u2019",
+        "the dogs' toys": "The Dogs' Toys",
+        "rock 'n' roll": "Rock 'N' Roll",
+        "a''b": "A''B",
+        "cafe\u0301's": "Cafe\u0301's"
+    };
+    for (def from in $titles) {
+        testing.assertEqual(t($from, "case=title"), $titles[$from]);
+    }
+    def sentences as map of string to string init {
+        "2nd ITEM": "2nd item",
+        "2 items": "2 items",
+        "DON'T stop": "Don't stop",
+        "'hello' World": "'Hello' world",
+        "... it's 2nd": "... It's 2nd"
+    };
+    for (def from in $sentences) {
+        testing.assertEqual(t($from, "case=sentence"), $sentences[$from]);
+    }
 }
 
 # Combining marks stay with their letter: "e" + U+0301 is one character.

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.26.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * Text transformations in the style of `printf`'s modifiers: a `|`-separated
@@ -12,7 +12,8 @@
  * composes with the real `io.sprintf`, so every verb and presentation
  * modifier keeps working on its typed argument:
  *
- *   io.printf("%s: %s\n", texttransform.t($key, "case=constant"), texttransform.t($title, "truncate=30"));
+ *   io.printf("%s: %s\n", texttransform.t($key, "case=constant"),
+ *       texttransform.t($title, "truncate=30"));
  *
  * A character is what a reader sees as one: a letter with the combining
  * marks that follow it (`e` + U+0301 is one `é`), so slicing, truncating and
@@ -80,8 +81,11 @@ def const LEET as map of string to string init {
     "z": "2"
 };
 
+/** A run of white space, the characters `strings.trim` removes. */
+def const SPACES as string init '[\s\v\x{85}\p{Z}]+';
+
 /**
- * Throw an texttransform error.
+ * Throw a texttransform error.
  *
  * @param message {string} what is wrong, without the prefix
  */
@@ -159,7 +163,7 @@ func isLower(c as string) {
  * @example
  *   texttransform.words("HTTPServer2Go-fast");   # ["HTTP", "Server2", "Go", "fast"]
  */
-export func words(text as string) {
+export func words(text as string) as list of string {
     def cs as list of string init chars($text);
     def out as list of string init [];
     def cur as list of string init [];
@@ -245,8 +249,20 @@ func capitalised(text as string, camel as bool) {
 }
 
 /**
+ * Whether a character is an apostrophe: `'` or U+2019, which is also the
+ * closing single quote.
+ *
+ * @param c {string} one character
+ * @return {bool} true for one of the two
+ */
+func isApostrophe(c as string) {
+    return $c == "'" or $c == "\u2019";
+}
+
+/**
  * Title case: every word's first letter upper case, the rest lower case;
- * the characters between words are kept.
+ * the characters between words are kept. A word goes on after a digit and
+ * after an apostrophe that follows a letter or a digit (`Don't`, `2nd`).
  *
  * @param text {string} the text
  * @return {string} the text in title case
@@ -254,6 +270,8 @@ func capitalised(text as string, camel as bool) {
 func titled(text as string) {
     def out as list of string init [];
     def start as bool init true;
+    # whether the character before is a letter or a digit
+    def inWord as bool init false;
     for (def c in chars($text)) {
         if (isLetter($c) or isDigit($c)) {
             if ($start) {
@@ -262,16 +280,19 @@ func titled(text as string) {
                 $out[] = strings.lower($c);
             }
             $start = false;
+            $inWord = true;
         } else {
             $out[] = $c;
-            $start = true;
+            $start = not ($inWord and isApostrophe($c));
+            $inWord = false;
         }
     }
     return strings.join($out, "");
 }
 
 /**
- * Sentence case: the first letter upper case, everything else lower case.
+ * Sentence case: the first letter upper case, everything else lower case. A
+ * text whose first letter or digit is a digit gets no upper case (`2nd item`).
  *
  * @param text {string} the text
  * @return {string} the text in sentence case
@@ -285,6 +306,7 @@ func sentence(text as string) {
             $done = true;
         } else {
             $out[] = $c;
+            $done = $done or isDigit($c);
         }
     }
     return strings.join($out, "");
@@ -367,7 +389,7 @@ func rot13(text as string) {
  * @example
  *   texttransform.toCase("user ID", "camel");   # "userId"
  */
-export func toCase(text as string, style as string) {
+export func toCase(text as string, style as string) as string {
     if ($style == "upper") {
         return strings.upper($text);
     }
@@ -528,7 +550,7 @@ func modify(text as string, name as string, value as string, has as bool) {
         fail("trim is trim, trim=left or trim=right, got trim=\"" + $value + "\"");
     }
     if ($name == "squash") {
-        return strings.trim(regex.replace('\s+', $text, " "));
+        return strings.trim(regex.replace(SPACES, $text, " "));
     }
     if ($name == "fold") {
         return strings.fold($text);
@@ -565,7 +587,7 @@ func modify(text as string, name as string, value as string, has as bool) {
  * @example
  *   texttransform.t("  Crème Brûlée  ", "trim|fold|case=kebab");   # "creme-brulee"
  */
-export func t(text as string, spec as string) {
+export func t(text as string, spec as string) as string {
     if (strings.trim($spec) == "") {
         fail("a spec names at least one modifier");
     }

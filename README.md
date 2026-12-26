@@ -35,7 +35,7 @@ io.printf("%s\n", texttransform.t("  Crème Brûlée  ", "trim|fold|case=kebab")
 
 ## Requirements
 
-Jennifer 0.26.0 or newer. No capability: pure string work.
+Jennifer 0.29.0 or newer. No capability: pure string work.
 
 ## Development
 
