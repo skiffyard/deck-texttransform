@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # Design
 
 ## Scope
@@ -41,7 +38,7 @@ It deliberately leaves out the rest of the original "super-sprintf" idea:
   `printf`. `t` transforms one value into a plain string, and the real
   `io.sprintf` keeps every verb and presentation modifier on its typed
   arguments. Variadic user functions are an open idea in `jennifer`'s
-  horizon (DRAFT#32); this deck is cited there as the case that needs them.
+  horizon (DRAFT#37); this deck is cited there as the case that needs them.
 - **The modifier syntax of `printf`.** `name` or `name=value`, joined by
   `|`, so a spec reads like a format modifier list. Names are case
   sensitive.
@@ -61,6 +58,13 @@ It deliberately leaves out the rest of the original "super-sprintf" idea:
   `swap` and `leet` keep the text's characters and spacing. `snake`, `kebab`,
   `constant`, `dot`, `path`, `camel` and `pascal` rebuild the text from its
   words, so an acronym becomes `Http` in camel and pascal case.
+- **An apostrophe after a letter or digit is part of the word** in `title`:
+  `Don't`, not `Don'T`. A rule cannot tell `O'Brien` from `don't` without a
+  list of names, and contractions are far more common, so the name becomes
+  `O'brien`. An apostrophe anywhere else is a quote, and the word after it is
+  capitalised. The joined styles still split there (`words`).
+- **A digit opens a sentence.** `sentence` leaves `2nd item` and `2 items`
+  without a capital, since the first word is already written.
 - **`rot13` is a modifier, not a case style.** It is a cipher and its own
   inverse, not a way of writing words, so it sits beside `reverse`. Only
   the 52 ASCII letters move; a character with a combining mark is kept
@@ -69,8 +73,8 @@ It deliberately leaves out the rest of the original "super-sprintf" idea:
   that is not a combining mark plus the marks after it (`\P{M}\p{M}*`), so
   a decomposed `é` is one character everywhere: in `words`, the case
   styles, `slice`, `truncate`, `reverse` and `rot13`. Full UAX #29 grapheme clusters
-  (emoji sequences, flags) need tables the core does not have yet (M30.19
-  in the interpreter's roadmap). `slice` and `truncate` count characters.
+  (emoji sequences, flags) need `strings.graphemes`, which the core has
+  from 0.29.0 (M30.19), the deck's floor, but the deck does not use it. `slice` and `truncate` count characters.
   `slice` is half-open with either side optional and negative bounds from
   the end. `truncate=N` counts `ELLIPSIS`
   (`...`) in N, so N must be more than 3.
@@ -110,6 +114,6 @@ for a sample text and runs in CI.
 
 ## Dependencies on the interpreter
 
-- The floor is `>=0.26.0`, the floor of every new deck.
-- `strings.fold` (for `fold`), `strings.chars`, and `\p{L}` / `\p{Nd}` in
+- The floor is `>=0.29.0`, for the declared return types of the exported functions.
+- `strings.fold` (for `fold`), and `\p{L}`, `\p{M}`, `\p{Nd}` and `\p{Z}` in
   `regex`. The deck needs no capability.

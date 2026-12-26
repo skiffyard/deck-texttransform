@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # texttransform cheatsheet
 
 Every export of `@skiffyard/texttransform`. Guides are listed in
@@ -20,6 +17,9 @@ A bad spec or style throws `Error{kind: "texttransform"}`.
 | `ELLIPSIS` | `"..."` | what `truncate=` puts at the end of a cut text |
 | `MODIFIERS` | `["case", "slice", "truncate", "trim", "squash", "fold", "reverse", "rot13"]` | the modifiers a spec may use |
 | `CASES` | `["upper", "lower", "title", "sentence", "snake", "kebab", "camel", "pascal", "constant", "dot", "path", "swap", "leet"]` | the values `case=` takes |
+
+`title` and `sentence` keep `Don't` and `2nd` lower case after the
+apostrophe or digit; `O'Brien` becomes `O'brien`.
 
 ## Functions
 
