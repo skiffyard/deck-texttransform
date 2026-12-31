@@ -41,6 +41,16 @@ func testWords() {
     testing.assertEqual(words("ABC"), ["ABC"]);
     testing.assertEqual(words("Größe änderNÄCHSTE"), ["Größe", "änder", "NÄCHSTE"]);
     testing.assertEqual(words("漢字 kanji"), ["漢字", "kanji"]);
+    # lower-case letters without a single upper-case one
+    testing.assertEqual(
+        words("fußBall straßeName großBuchstabe"),
+        ["fuß", "Ball", "straße", "Name", "groß", "Buchstabe"]);
+    testing.assertEqual(words("HTTPßa"), ["HTT", "Pßa"]);
+    # a title case digraph opens a word
+    testing.assertEqual(words("fooǅep"), ["foo", "ǅep"]);
+    # an ordinal indicator has no case
+    testing.assertEqual(words("1ªParte"), ["1ªParte"]);
+    testing.assertEqual(t("fußBall", "case=snake"), "fuß_ball");
     testing.assertEqual(words(" -- "), []);
     testing.assertEqual(words(""), []);
 }
@@ -68,6 +78,8 @@ func testCases() {
     testing.assertEqual(t("alphaBETA", "case=swap"), "ALPHAbeta");
     testing.assertEqual(t($text, "case=swap"), "JENNIFERdECKS PARSEjsonfILES V2fAST");
     testing.assertEqual(t("Straße 12, ÄRGER", "case=swap"), "sTRAßE 12, ärger");
+    # what has a case without being a letter is swapped, a title case digraph kept
+    testing.assertEqual(t("ⅷ Ⓐ ǅ", "case=swap"), "Ⅷ ⓐ ǅ");
     testing.assertEqual(t("漢字 Kanji", "case=swap"), "漢字 kANJI");
     testing.assertEqual(len(CASES), 13);
     for (def c in CASES) {

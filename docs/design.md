@@ -52,8 +52,10 @@ It deliberately leaves out the rest of the original "super-sprintf" idea:
   ends where a lower-case letter or a digit meets an upper-case one
   (`fooBar`, `v2Go`) and where an upper-case run meets a capitalised word
   (`HTTPServer` is `HTTP` and `Server`). Digits stay with the word before
-  them. Case is what `strings.upper` / `strings.lower` change, so letters of
-  any script count, and a script without case is one word per run.
+  them. Case is the Unicode category (`\p{Ll}` lower; `\p{Lu}` and `\p{Lt}`
+  upper), so letters of any script count, `ß`, which `strings.upper` leaves
+  alone, is lower case (`fußBall` is `fuß` and `Ball`), and a script without
+  case is one word per run.
 - **Two families of case styles.** `upper`, `lower`, `title`, `sentence`,
   `swap` and `leet` keep the text's characters and spacing. `snake`, `kebab`,
   `constant`, `dot`, `path`, `camel` and `pascal` rebuild the text from its

@@ -131,23 +131,25 @@ func isDigit(c as string) {
 }
 
 /**
- * Whether a character is an upper-case letter.
+ * Whether a character is an upper-case letter, with any marks on it; a title
+ * case digraph (`ǅ`) counts as one.
  *
  * @param c {string} one character
- * @return {bool} true when it has a lower case different from itself
+ * @return {bool} true for an upper-case letter
  */
 func isUpper(c as string) {
-    return strings.lower($c) != $c and strings.upper($c) == $c;
+    return regex.matches('^[\p{Lu}\p{Lt}]\p{M}*$', $c);
 }
 
 /**
- * Whether a character is a lower-case letter.
+ * Whether a character is a lower-case letter, with any marks on it; one
+ * without a single upper-case letter (`ß`) counts too.
  *
  * @param c {string} one character
- * @return {bool} true when it has an upper case different from itself
+ * @return {bool} true for a lower-case letter
  */
 func isLower(c as string) {
-    return strings.upper($c) != $c and strings.lower($c) == $c;
+    return regex.matches('^\p{Ll}\p{M}*$', $c);
 }
 
 /**
@@ -314,7 +316,8 @@ func sentence(text as string) {
 
 /**
  * Swap case: upper-case letters lower case and lower-case ones upper case;
- * everything else, a letter without case included, kept.
+ * everything else, a letter `strings.upper` / `strings.lower` do not change
+ * included, kept.
  *
  * @param text {string} the text
  * @return {string} the text with its case swapped
@@ -322,10 +325,12 @@ func sentence(text as string) {
 func swapped(text as string) {
     def out as list of string init [];
     for (def c in chars($text)) {
-        if (isUpper($c)) {
-            $out[] = strings.lower($c);
-        } elseif (isLower($c)) {
-            $out[] = strings.upper($c);
+        def upper as string init strings.upper($c);
+        def lower as string init strings.lower($c);
+        if ($c == $upper) {
+            $out[] = $lower;
+        } elseif ($c == $lower) {
+            $out[] = $upper;
         } else {
             $out[] = $c;
         }
